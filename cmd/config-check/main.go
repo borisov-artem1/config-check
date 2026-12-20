@@ -74,52 +74,52 @@ func usage(w io.Writer) {
 }
 
 func main() {
-	os.Exit(run())
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func run() int {
-	o, err := parseArgs(os.Args[1:])
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	o, err := parseArgs(args)
 
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Ошибка: ", err)
-		usage(os.Stderr)
+		fmt.Fprintln(stderr, "Ошибка: ", err)
+		usage(stderr)
 		return 2
 	}
 	if o.help {
-		usage(os.Stdout)
+		usage(stdout)
 		return 0
 	}
 
 	var root any
 
 	if o.stdin {
-		data, err := io.ReadAll(os.Stdin)
+		data, err := io.ReadAll(stdin)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Ошибка чтения стандартного потока ввода: ", err)
+			fmt.Fprintln(stderr, "Ошибка чтения стандартного потока ввода: ", err)
 			return 2
 		}
 
 		root, err = config.ParseAuto(data)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Ошибка разбора: ", err)
+			fmt.Fprintln(stderr, "Ошибка разбора: ", err)
 			return 2
 		}
 	} else {
 		data, err := os.ReadFile(o.path)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Ошибка чтения файла: ", err)
+			fmt.Fprintln(stderr, "Ошибка чтения файла: ", err)
 			return 2
 		}
 
 		root, err = config.Parse(data, config.FormatFromPath(o.path))
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Ошибка разбора: ", err)
+			fmt.Fprintln(stderr, "Ошибка разбора: ", err)
 			return 2
 		}
 	}
 
 	problems := analyzer.NewDefault().Analyze(root)
-	report.Write(os.Stdout, problems)
+	report.Write(stdout, problems)
 
 	if len(problems) > 0 && !o.silent {
 		return 1
