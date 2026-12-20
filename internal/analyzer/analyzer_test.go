@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"configcheck/internal/config"
@@ -910,5 +912,29 @@ func TestSecureJson(t *testing.T) {
 	problems := analyze(t, []byte(data), "json")
 	if len(problems) != 0 {
 		t.Fatalf("ожидалось 0 проблем, получено: %+v", problems)
+	}
+}
+
+func TestAnalyzeFileChecksPermissions(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.yaml")
+	if err := os.WriteFile(path, []byte("log:\n  level: info\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	root, err := config.Parse([]byte("log:\n  level: info\n"), "yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if problems := NewDefault().AnalyzeFile(path, root); len(problems) != 0 {
+		t.Fatalf("ожидалось 0 проблем для 0600, получено: %+v", problems)
+	}
+
+	if err := os.Chmod(path, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if problems := NewDefault().AnalyzeFile(path, root); len(problems) == 0 {
+		t.Fatal("ожидалась проблема для 0644")
 	}
 }

@@ -1,13 +1,20 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
 	"configcheck/internal/analyzer"
 	"configcheck/internal/config"
+	"configcheck/internal/http-server"
 	"configcheck/internal/report"
 )
 
@@ -124,6 +131,37 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	if len(problems) > 0 && !o.silent {
 		return 1
+	}
+	return 0
+}
+
+func runServer(addr string) int {
+	srv := http_server.New(analyzer.NewDefault())
+
+	httpSrv := &http.Server{
+		Addr:              addr,
+		Handler:           srv.Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = httpSrv.Shutdown(shutdownCtx)
+	}()
+
+	fmt.Fprintf(os.Stderr, "HTTP-сервер запущен на %s\n", addr)
+
+	if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		fmt.Fprintln(os.Stderr, "Ошибка HTTP-сервера:", err)
+		return 2
 	}
 	return 0
 }
