@@ -1,9 +1,10 @@
 package analyzer
 
 import (
+	"sort"
+
 	"configcheck/internal/model"
 	"configcheck/internal/rules"
-	"sort"
 )
 
 type Analyzer struct {

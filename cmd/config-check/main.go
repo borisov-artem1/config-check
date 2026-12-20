@@ -1,13 +1,14 @@
 package main
 
 import (
-	"configcheck/internal/analyzer"
-	"configcheck/internal/config"
-	"configcheck/internal/report"
 	"fmt"
 	"io"
 	"os"
 	"strings"
+
+	"configcheck/internal/analyzer"
+	"configcheck/internal/config"
+	"configcheck/internal/report"
 )
 
 type options struct {

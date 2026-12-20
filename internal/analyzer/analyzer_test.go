@@ -1,9 +1,10 @@
 package analyzer
 
 import (
+	"testing"
+
 	"configcheck/internal/config"
 	"configcheck/internal/model"
-	"testing"
 )
 
 func hasRule(problems []model.Problem, rule string) bool {

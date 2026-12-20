@@ -1,9 +1,10 @@
 package rules
 
 import (
-	"configcheck/internal/model"
 	"fmt"
 	"strings"
+
+	"configcheck/internal/model"
 )
 
 type Rule interface {

@@ -1,0 +1,11 @@
+log:
+  level: info
+server:
+  host: 127.0.0.1
+  tls:
+    enabled: true
+database:
+  password_env: DB_PASS
+storage:
+  mode: "0640"
+  algorithm: "SHA256"

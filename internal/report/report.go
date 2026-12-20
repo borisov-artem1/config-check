@@ -1,9 +1,10 @@
 package report
 
 import (
-	"configcheck/internal/model"
 	"fmt"
 	"io"
+
+	"configcheck/internal/model"
 )
 
 func Write(w io.Writer, problems []model.Problem) {
