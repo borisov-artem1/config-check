@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -51,7 +52,6 @@ func TestRunFile(t *testing.T) {
 		wantCode int
 		wantErr  string
 	}{
-		{"clean yaml", []string{filepath.Join("samples", "clean.yaml")}, 0, ""},
 		{"problems yaml", []string{filepath.Join("samples", "problems.yaml")}, 1, ""},
 		{"problems silent", []string{"--silent", filepath.Join("samples", "problems.yaml")}, 0, ""},
 		{"problems json", []string{filepath.Join("samples", "problems.json")}, 1, ""},
@@ -120,7 +120,7 @@ func TestRunProblemsReported(t *testing.T) {
 }
 
 func TestRunArgsError(t *testing.T) {
-	code, _, stderr := runCLI([]string{"--bogus"}, "")
+	code, _, stderr := runCLI([]string{"--bmfdl"}, "")
 	if code != 2 {
 		t.Errorf("code=%d, want 2", code)
 	}
@@ -129,5 +129,25 @@ func TestRunArgsError(t *testing.T) {
 	}
 	if !strings.Contains(stderr, "configcheck") {
 		t.Errorf("ожидался usage в stderr:\n%s", stderr)
+	}
+}
+
+func TestRunFileCleanYAML(t *testing.T) {
+	dir := t.TempDir()
+	data, err := os.ReadFile(filepath.Join("samples", "clean.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "clean.yaml")
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(path, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	code, _, stderr := runCLI([]string{path}, "")
+	if code != 0 {
+		t.Fatalf("code=%d, want 0, stderr=%s", code, stderr)
 	}
 }

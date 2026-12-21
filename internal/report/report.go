@@ -9,12 +9,15 @@ import (
 
 func Write(w io.Writer, problems []model.Problem) {
 	if len(problems) == 0 {
-		fmt.Fprintln(w, "проблем не найдено")
+		fmt.Fprintln(w, "Проблем не найдено.")
 		return
 	}
-
 	for _, p := range problems {
+		prefix := p.Path
+		if p.File != "" {
+			prefix = p.File + ":" + p.Path
+		}
 		fmt.Fprintf(w, "[%s] %s: %s\n  Рекомендация: %s\n",
-			p.Severity, p.Path, p.Message, p.Recommendation)
+			p.Severity, prefix, p.Message, p.Recommendation)
 	}
 }

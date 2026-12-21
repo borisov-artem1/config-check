@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package configcheck.v1;
+
+service ConfigCheck {
+  rpc Check(CheckRequest) returns (CheckResponse);
+}
+
+message CheckRequest {
+  bytes  content  = 1;
+  string filename = 2;
+}
+
+message Problem {
+  string severity       = 1;
+  string rule           = 2;
+  string path           = 3;
+  string message        = 4;
+  string recommendation = 5;
+}
+
+message CheckResponse {
+  repeated Problem problems = 1;
+}
