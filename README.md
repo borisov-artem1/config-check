@@ -6,8 +6,8 @@
 ## Требования
 
 - Go **1.27**.
-- Для сборки gRPC-части - [`buf`](https://buf.build/docs/installation) (`go install github.com/bufbuild/buf/cmd/buf@latest`).
-- Для ручной проверки gRPC - опционально [`grpcurl`](https://github.com/fullstorydev/grpcurl).
+- Для сборки gRPC-части - необходимо скачать `buf` (`go install github.com/bufbuild/buf/cmd/buf@latest`).
+- Для ручной проверки gRPC - `grpcurl` (`go install github.com/fullstorydev/grpcurl/cmd/grpcurl@latest`).
 
 Внешние зависимости:
 
